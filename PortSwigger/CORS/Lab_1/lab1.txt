@@ -1,0 +1,19 @@
+Lab 1: CORS vulnerability with basic origin reflection
+
+Target : To exploit the CORS misconfiguration on the target website and gain access to the admin's API key
+
+Credentials -  wiener:peter 
+
+Analysis :
+
+1.Testing for CORS misconfiguration using Origin: example.com 
+    >> Returns both the HTTP headers access-control-allow-origin and access-control-allow-credentials headers
+        HTTP/2 200 OK
+        Access-Control-Allow-Origin: example.com
+        Access-Control-Allow-Credentials: true
+        Content-Type: application/json; charset=utf-8
+        X-Frame-Options: SAMEORIGIN
+        Content-Length: 189
+
+2. Need a script to mitigate the attack from the exploit server 
+3. Accessing the logs on the exploit server gets us the required API key of admin 

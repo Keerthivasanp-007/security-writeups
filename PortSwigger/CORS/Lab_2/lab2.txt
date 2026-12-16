@@ -1,0 +1,13 @@
+Lab 2 : CORS vulnerability with trusted null origin
+
+Target : To exploit the CORS misconfiguration on the target website and gain access to the admin's API key
+
+Credentials -  wiener:peter 
+
+Analysis:
+
+1. Using origin : example.com -> Doesnt return the headers
+2. Using origin : null -> Returns both the Access control headers  
+
+So we need to write a script similar to lab 1 but make sure that we are sending the request from a null server 
+To create that we create an iframe sandbox to make it get request from a null point
