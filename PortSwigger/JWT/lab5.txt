@@ -1,0 +1,17 @@
+Lab: JWT authentication bypass via jku header injection
+
+Goal : To access the admin panel and delete user carlos 
+
+creds - wiener:peter 
+
+Vulnerability: Server supports the jku (JWK Set URL) header parameter and fetches verification keys
+from that URL without validating/allowlisting the domain.
+
+Exploit: 
+1.Generate own RSA key pair in JWT Editor.
+2.Export public key as JWK, wrap it in a JWKS JSON ({"keys": [ ... ]}), host it on the exploit server (e.g. /jwks.json).
+3.Modify JWT: sub = administrator, set jku to exploit server URL, ensure header kid matches the kid of the hosted key.
+4.Sign the JWT with own private key (alg: RS256).
+5.Send to /admin, then trigger /admin/delete?username=carlos.
+
+Impact : Full authentication bypass; admin access.

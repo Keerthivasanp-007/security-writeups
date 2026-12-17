@@ -1,0 +1,19 @@
+Lab: JWT authentication bypass via kid header path traversal
+
+Goal : To access the admin panel and delete user carlos 
+
+creds - wiener:peter 
+
+Vulnerability: Server uses the JWT kid header to locate the verification key file without path validation. kid is vulnerable 
+to directory traversal, allowing the attacker to point it at an arbitrary file  e.g. ../../../../../../../dev/null.
+Because /dev/null is empty, the HMAC verification key becomes an empty string. Since the server uses HS256 (symmetric), the 
+same empty string is the signing key, so the attacker can sign a forged token.
+
+Exploit:
+1. Generate a symmetric key with an empty string secret in JWT Editor.
+2. Go the JSON web token editor and change the header kid to ../../../../../../../dev/null (sequence of directory to dev/null)
+3. Change sub to administrator 
+4. Sign token using the generated symmetric key
+5. Send to /admin, then trigger /admin/delete?username=carlos.
+
+Impact : Full authentication bypass; admin access.

@@ -1,0 +1,17 @@
+Lab : JWT authentication bypass via jwk header injection
+
+Goal : To access the admin panel and delete user carlos 
+
+creds - wiener:peter 
+
+Failed checks: alg: none, unverified signature, and weak-secret cracking (N/A here since RS256 is asymmetric, not HMAC).
+
+Vulnerability: Server trusts an attacker-supplied jwk (public key) embedded directly in the JWT header instead of validating 
+it against a trusted key store.
+
+Exploit: Generate own RSA key pair → change sub to administrator → sign modified JWT with own private key
+→ embed matching public key in header as jwk (and align kid) → server verifies using attacker's embedded public key 
+and accepts the token.
+
+Impact: Full authentication bypass; admin access.
+

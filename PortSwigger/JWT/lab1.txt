@@ -1,0 +1,11 @@
+Lab 1 - JWT authentication bypass via unverified signature
+
+Goal : To access the admin panel and delete user carlos 
+
+creds - wiener:peter 
+
+Analysis :
+1. Adding or removing characters from the signature part of the JWT doesnt seem to affect the response. This indicates that the signatures are not getting verified 
+2. If we try to access the admin panel (GET /admin) from the user wiener we get a response of "only administrator can access this page"
+3. Now we can alter the JWT with sub as 'administrator' and create a newer JWT which is then pushed into the vulnerable server
+4. We can now take the JWT and paste it into the cookies part of the developers tool which lets us access the admin panel 

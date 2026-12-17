@@ -1,0 +1,12 @@
+Lab 2 - JWT authentication bypass via flawed signature verification
+
+Goal : To access the admin panel and delete user carlos 
+
+creds - wiener:peter 
+
+Analysis:
+1. After logging in the creds check for admin access by sending the request using a repeater 
+2. Try modifying the signature part and check for response -> Failed 
+3. Try to modify the header part of alg to alg:"none" -> This checks if the server lets in unsigned JWT and remove the signature part of the JWT
+by keeping the trailing dot (header.payload.)
+4. Using the above alg:"none" we are able to knock into the admin panel and delete the user 

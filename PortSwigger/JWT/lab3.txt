@@ -1,0 +1,12 @@
+Lab 3: JWT authentication bypass via weak signing key
+
+Goal : To access the admin panel and delete user carlos 
+
+creds - wiener:peter 
+
+Analysis:
+1. The intial idea was to use hashcat to find the weak secret used to sign the key,after running the hashcat on the given wordlist
+we found out the secret key to be : secret1
+2. With this secret we create a new key using the JWT editor and providing k:"base64encoded version of secret"
+3. Now we can change the sub of JWT to administrator and sign the key.
+4. Now copy the JWT and paste it in the cookies which lets us access admin panel further on
