@@ -1,0 +1,25 @@
+Lab: JWT authentication bypass via algorithm confusion with no exposed key
+
+Goal: To access /admin and delete user carlos 
+
+creds - wiener:peter 
+
+Vulnerability:The server signs JWTs with RS256, but its verification logic passes the RSA public key into a generic 
+verify(token, key) without pinning the algorithm. If a token specifies alg: HS256, that same public key is 
+used as an HMAC secret. Even though the server does not expose /jwks.json, 
+hiding an RSA public key isn't sufficient protection , given two different RS256-signed tokens, 
+an attacker can mathematically derive the public key modulus using GCD (sig2n).
+
+Exploit:
+1. Login in as wiener and copy the session token (and keep it somewhere) and logout. Repeat once again you will get a new session cookie
+which also store it somewhere
+2. Now we run the portswigger sign2n app (use: docker run --rm -it portswigger/sig2n <token1> <token2>)
+3. It returns the base64 encoded version of the key in both X509 and pkcs1 formnat. This lab uses X509 and thus copy the tampered JWT below it.
+4. In Burp Repeater, send GET /my-account repeatedly, swapping the Cookie: session= header with each tampered JWT until one returns 200 OK
+5. Once you get your JWT matched perfectly take that X509 key (This is the Public key and proceed as in the last lab)
+(The X509 key is already the PEM version)
+6. New Symmetric Key -> replace k with the Base64 PEM -> OK.
+7. In Repeater: path /admin; JWT tab: alg = HS256, sub = administrator; Sign with the symmetric key; check 'Don't modify header' and hit send.
+8. From the admin panel, trigger /admin/delete?username=carlos.
+
+Impact: Full authentication bypass -> admin access and user deletion.

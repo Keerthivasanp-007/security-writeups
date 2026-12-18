@@ -1,0 +1,24 @@
+Lab: JWT authentication bypass via algorithm confusion
+
+Goal: To access /admin and delete user carlos 
+
+creds - wiener:peter 
+
+Vulnerability:Server uses RS256 but the JWT verification function reads alg from the token header. The app passes its 
+RSA public key into a generic verify(token, key) without pinning the algorithm. If the token says HS256, the same public key is 
+used as an HMAC secret. Since the public key is exposed at /jwks.json, the attacker can compute the HMAC and forge tokens.
+
+Exploit:
+1.Get the public key from /jwks.json — copy the JWK object inside keys.
+2.In JWT Editor Keys -> New RSA Key -> paste JWK -> OK (import, don't generate).
+3.Right-click the imported key -> Copy Public Key as PEM.
+4.Base64-encode the PEM (Burp Decoder -> Base64 encode).
+5.New Symmetric Key -> replace k with the Base64 PEM -> OK.
+6.In Repeater: path /admin; JWT tab: alg = HS256, sub = administrator; Sign with the symmetric key; check 'Don't modify header' and hit send.
+7.From the admin panel, trigger /admin/delete?username=carlos.
+
+Note: HMAC is byte-sensitive. If verification fails, check that the PEM string encoded into 
+k matches the server's PEM byte-for-byte (line endings \n vs \r\n, trailing newline, BEGIN/END lines).
+
+Impact: Full authentication bypass -> admin access and user deletion.
+
